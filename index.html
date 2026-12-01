@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DILIP SOLUCIONES S.A.S. - Inspección Locativa (F-SST-11)</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 10px; color: #333; }
+        .container { max-width: 820px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin: auto; }
+        .header-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; border: 2px solid #2e7d32; }
+        .header-table td { padding: 8px; border: 1px solid #ccc; font-size: 0.9rem; }
+        .header-title { background: #2e7d32; color: white; font-weight: bold; text-align: center; font-size: 1.05rem; padding: 10px; }
+
+        .nav-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 180px; padding: 10px; border: 1px solid #2e7d32; background: #fff; color: #2e7d32; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 0.88rem; }
+        .tab-btn.active { background: #2e7d32; color: #fff; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        h3 { color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 5px; margin-top: 20px; font-size: 1rem; }
+        label { font-weight: bold; display: block; margin-top: 10px; font-size: 0.85rem; color: #444; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 0.9rem; }
+        .auto-field { background-color: #e9ecef; color: #495057; font-weight: bold; }
+
+        .cliente-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+        .cliente-row select { margin-top: 0; flex: 1; }
+        .btn-refresh { background: #1565c0; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; white-space: nowrap; }
+        .btn-refresh:hover { background: #0d47a1; }
+        .sync-status { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
+
+        .inspection-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        .inspection-table th, .inspection-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+        .inspection-table th { background-color: #f1f5f9; color: #1e293b; }
+        .area-title { background-color: #e2e8f0; font-weight: bold; color: #0f172a; text-transform: uppercase; }
+        .radio-cell { text-align: center; white-space: nowrap; }
+        .radio-cell input { width: auto; margin: 0 4px; }
+        .obs-input { width: 100%; padding: 4px; font-size: 0.8rem; border: 1px solid #cbd5e1; border-radius: 3px; margin-top: 0; }
+
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 10px; }
+        .catalog-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; background: #fafafa; }
+        .btn-add { background: #2e7d32; color: #fff; border: none; padding: 9px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; }
+        .btn-add:hover { background: #235d26; }
+        .item-list { list-style: none; padding: 0; margin: 12px 0 0 0; max-height: 340px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.83rem; }
+        .item-row:last-child { border-bottom: none; }
+        .item-sub { font-size: 0.75rem; color: #64748b; }
+        .btn-remove { background: #dc2626; color: #fff; border: none; padding: 5px 9px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; white-space: nowrap; }
+        .btn-remove:hover { background: #b91c1c; }
+
+        canvas { border: 2px dashed #2e7d32; width: 100%; height: 140px; background: #fafafa; border-radius: 4px; margin-top: 5px; touch-action: none; }
+        .btn-clear { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-top: 5px; font-size: 0.75rem; }
+        button[type="submit"] { background: #2e7d32; color: white; border: none; padding: 12px; width: 100%; border-radius: 4px; font-size: 1rem; font-weight: bold; margin-top: 20px; cursor: pointer; }
+        button[type="submit"]:hover { background: #235d26; }
+        button[type="submit"]:disabled { background: #94a3b8; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <table class="header-table">
+        <tr>
+            <td colspan="2" class="header-title">DILIP SOLUCIONES S.A.S. / INSPECCIÓN LOCATIVA</td>
+            <td style="width: 25%;"><strong>CÓDIGO:</strong> F-SST-11</td>
+            <td style="width: 20%;"><strong>VERSIÓN:</strong> 01</td>
+        </tr>
+    </table>
+
+    <div class="nav-tabs">
+        <button type="button" class="tab-btn active" id="btnTabInspeccion" onclick="cambiarVista('inspeccion')">📋 Inspección F-SST-11</button>
+        <button type="button" class="tab-btn" id="btnTabGestion" onclick="cambiarVista('gestion')">🏢 Agregar / Quitar Edificios y Supervisores</button>
+    </div>
+
+    <!-- VISTA 1: FORMULARIO F-SST-11 -->
+    <div id="vistaInspeccion" class="view-section active">
+        <form id="inspeccionForm">
+            <label for="edificioSelect">EMPRESA / CLIENTE (Inmueble):</label>
+            <div class="cliente-row">
+                <select id="edificioSelect" required>
+                    <option value="">-- Seleccione el Edificio / Conjunto --</option>
+                </select>
+                <button type="button" class="btn-refresh" id="btnRecargarClientes" onclick="cargarDatosDesdeSheet(true)">🔄 Actualizar</button>
+            </div>
+            <div id="syncStatus" class="sync-status">Cargando lista actualizada de clientes y supervisores...</div>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" id="direccion" class="auto-field" readonly placeholder="Automático">
+
+            <label for="operario">Operario Asignado:</label>
+            <input type="text" id="operario" class="auto-field" readonly placeholder="Automático">
+
+            <label for="emailConjunto">Correo Electrónico del Conjunto / Administración:</label>
+            <input type="email" id="emailConjunto" class="auto-field" placeholder="correo.administracion@edificio.com">
+
+            <label for="supervisorSelect">NOMBRE DEL SUPERVISOR:</label>
+            <select id="supervisorSelect" required></select>
+
+            <label for="emailSupervisor">Correo Electrónico del Supervisor:</label>
+            <input type="email" id="emailSupervisor" class="auto-field" placeholder="supervisor@dilipsoluciones.com">
+
+            <label for="fechaHora">FECHA Y HORA DE VISITA:</label>
+            <input type="text" id="fechaHora" class="auto-field" readonly>
+
+            <h3>ASPECTOS A EVALUAR (F-SST-11)</h3>
+            <table class="inspection-table" id="tablaEvaluacion">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">ÁREA</th>
+                        <th style="width: 35%;">ASPECTO A EVALUAR</th>
+                        <th style="width: 15%; text-align: center;">CUMPLE / NO / N.A.</th>
+                        <th style="width: 25%;">OBSERVACIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Inyectado dinámicamente -->
+                </tbody>
+            </table>
+
+            <label for="tareasPendientes">NOTAS Y TAREAS PENDIENTES:</label>
+            <textarea id="tareasPendientes" rows="3" placeholder="Escriba aquí las tareas pendientes o novedades generales..."></textarea>
+
+            <label for="foto">Evidencia Fotográfica Principal:</label>
+            <input type="file" id="foto" accept="image/*" capture="environment">
+
+            <label>FIRMA DEL SUPERVISOR:</label>
+            <canvas id="firmaSupervisor"></canvas>
+            <button type="button" class="btn-clear" onclick="limpiarCanvas('firmaSupervisor')">Limpiar Firma Supervisor</button>
+
+            <label>FIRMA DEL OPERARIO / RESPONSABLE (Recibe Visita):</label>
+            <canvas id="firmaRecibe"></canvas>
+            <button type="button" class="btn-clear" onclick="limpiarCanvas('firmaRecibe')">Limpiar Firma Operario</button>
+
+            <button type="submit" id="btnEnviar">Guardar y Enviar Inspección en PDF</button>
+        </form>
+    </div>
+
+    <!-- VISTA 2: AGREGAR Y QUITAR EDIFICIOS Y SUPERVISORES -->
+    <div id="vistaGestion" class="view-section">
+        <div class="catalog-grid">
+            <div class="catalog-box">
+                <h3>🏢 Edificios / Clientes</h3>
+                <label for="nuevoEdificioNombre">Nombre del Edificio o Conjunto *</label>
+                <input type="text" id="nuevoEdificioNombre" placeholder="Ej: EDIFICIO NUEVO HORIZONTE">
+
+                <label for="nuevoEdificioDireccion">Dirección</label>
+                <input type="text" id="nuevoEdificioDireccion" placeholder="Ej: Calle 45 # 20-10">
+
+                <label for="nuevoEdificioOperario">Operario Asignado</label>
+                <input type="text" id="nuevoEdificioOperario" placeholder="Ej: María Pérez">
+
+                <label for="nuevoEdificioEmail">Correo Administración / Conjunto</label>
+                <input type="email" id="nuevoEdificioEmail" placeholder="Ej: admon@edificio.com">
+
+                <button type="button" class="btn-add" onclick="agregarEdificio()">➕ Agregar Edificio</button>
+                <ul id="listaGestionEdificios" class="item-list"></ul>
+            </div>
+
+            <div class="catalog-box">
+                <h3>🦺 Supervisores</h3>
+                <label for="nuevoSupervisorNombre">Nombre del Supervisor *</label>
+                <input type="text" id="nuevoSupervisorNombre" placeholder="Ej: CARLOS ANDRÉS GÓMEZ">
+
+                <label for="nuevoSupervisorEmail">Correo del Supervisor</label>
+                <input type="email" id="nuevoSupervisorEmail" placeholder="Ej: supervision2@dilipsoluciones.com">
+
+                <button type="button" class="btn-add" onclick="agregarSupervisor()">➕ Agregar Supervisor</button>
+                <ul id="listaGestionSupervisores" class="item-list"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // URL DE LA APLICACIÓN WEB DE GOOGLE APPS SCRIPT:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUn5-je7PFTl5VXgXgWCyt-9fRlb5RBc90XH9_Eek1YeXjeQwNr12V36NEn7tGcrFqew/exec";
+    // =========================================================================
+
+    const STORAGE_KEYS = {
+        EDIFICIOS: 'dilip_fsst11_edificios_v1',
+        SUPERVISORES: 'dilip_fsst11_supervisores_v1'
+    };
+
+    const edificiosRespaldo = [
+        { nombre: "EDIFICIO GUACARIN", direccion: "Cl. 17 #25-45", operario: "Lizeth Bueno", email: "guacariph2026@gmail.com" },
+        { nombre: "EDIFICIO PUNTO COMERCIAL PLAZUELA DE LOS REYES", direccion: "GIRÓN", operario: "Blanca Nieves Guzman", email: "plazueladelosreyes2023@hotmail.com" },
+        { nombre: "EDIFICIO MARDEL", direccion: "calle 35 # 28-74 mejoras publicas", operario: "Yaqueline Sepulveda", email: "" },
+        { nombre: "EDIFICIO MONTETABOR", direccion: "cra 23 # 47-45", operario: "Esmeralda Beltran", email: "" },
+        { nombre: "EDIFICIO RIGOLETO", direccion: "cra 29 # 41 -11 sotomayor", operario: "Esmeralda Beltran", email: "" },
+        { nombre: "EDIFICIO MULTIFAMILIAR SANTA VERONICA", direccion: "cra 16 # 32-50", operario: "Maribel Otalora", email: "multifamiliarsantaveronica@gmail.com" },
+        { nombre: "A&A INGENIERIA S.A.S", direccion: "CRA 22 # 90-25 CENTRO", operario: "Esmeralda Beltran", email: "administracion@aaingenieriasas.com" },
+        { nombre: "EDIFICIO NEUCHATEL", direccion: "calle 18 # 38-21 san alonso", operario: "Yamile Cobo", email: "neuchatel3219@gmail.com" },
+        { nombre: "ALCIDES PACHECO GARCIA", direccion: "CARRERA 23 # 47-63", operario: "Lizeth Bueno", email: "pacheco.16@hotmail.com" },
+        { nombre: "EDIFICIO J.JAN", direccion: "calle 18 #32-42", operario: "Yaqueline Sepulveda", email: "edificiojjan@outlook.com" },
+        { nombre: "CONJUNTO RESIDENCIAL QUINTA ESTRELLA ETAPA XI", direccion: "CARRERA 13B W # 44 B -13 CAMPO HERMOSO", operario: "Edinson Diaz Paez", email: "urbquintaestretap11@gmail.com" },
+        { nombre: "ASOCIACION DE COPROPIETARIOS EDIFICIO COASMEDAS II", direccion: "Cra. 27A #42-16.", operario: "Zuli Castañeda", email: "coasmedas2info@gmail.com" },
+        { nombre: "EDIFICIO NATASHA", direccion: "AV 105 # 22 -101 PROVENZA", operario: "Maribel Otalora", email: "edificionatasha105@gmail.com" },
+        { nombre: "EDIFICIO ANDINOS II", direccion: "CALLE 17 # 32 -43", operario: "Zuli Castañeda", email: "edf.andinosii@gmail.com" },
+        { nombre: "EDIFICIO MARQUES DE SAN JORGE", direccion: "CRA 32 A # 18-25 SAN ALONSO", operario: "Esmeralda Beltran", email: "marquesdesanjorge32@gmail.com" },
+        { nombre: "EDIFICIO MULTIFAMILIAR LOS CONQUISTADORES", direccion: "SAN ALONSO", operario: "Alba Amaya", email: "" },
+        { nombre: "EDIFICIO MULTIFAMILIAR LEON DE ORO I", direccion: "Cl 44 #27A-39, Sotomayor, Bucaramanga,", operario: "Yamileth Cobos", email: "herciliamorales@hotmail.com" },
+        { nombre: "EDIFICIO LANTANA", direccion: "Carrera 30 # 33-97 MEJORAS PUBLICAS", operario: "Zuli Castañeda", email: "herciliamorales@hotmail.com" },
+        { nombre: "CONJUNTO RESIDENCIAL SAN FERNANDO", direccion: "cra 32 A # 63 a -15 conucos", operario: "Jonathan", email: "edificiosanfernando32@gmail.com" },
+        { nombre: "UNIDAD RESIDENCIAL TORRE CENTRAL", direccion: "cra 37 # 24- mas arriba del parque bolivar", operario: "Alba Amaya", email: "unidadresidencialtorrecentral@hotmail.com" },
+        { nombre: "EDIFICIO POSADA ROCHESTER", direccion: "calle 49 # 35a- 17 cabecera del llano", operario: "Julieth Duran", email: "admonposadarochester@gmail.com" },
+        { nombre: "EDIFICIO LOS CAOBOS", direccion: "calle 21 # 29-54", operario: "Jaqueline Otalora", email: "admedificioloscaobos@gmail.com" },
+        { nombre: "EDIFICIO ATENEA PLAZA", direccion: "CARRERA 36 Nro 51 - 52", operario: "Angela Maria Sanchez", email: "edateneaplaza@gmail.com" },
+        { nombre: "EDIFICIO LUCAS TORRES 1 Y 2", direccion: "CALLE 37 # 24 -72", operario: "Lizeth Bueno", email: "edificiolucastorres1y2@gmail.com" },
+        { nombre: "CONJUNTO ALTAIR", direccion: "CRA 26 # 18 -64", operario: "Diana Castellanos", email: "conjuntoaltair@gmail.com" },
+        { nombre: "UNIDAD RESIDENCIAL MIRADOR DE PAN DE AZUCAR", direccion: "calle 54,av pan de azucar # 49-14", operario: "Yamileth Cobos", email: "miradordepandeazucar@gmail.com" },
+        { nombre: "EDIFICIO ZION SOTOMAYOR", direccion: "av gonzales valencia # 50 -35 nuevo sotomayor", operario: "Maribel Otalora", email: "edificiozionsotomayor@gmail.com" },
+        { nombre: "EDIFICIO PARMA", direccion: "cra 30 # 32 -58", operario: "Lizeth Bueno", email: "" },
+        { nombre: "EDIFICIO PENTAGRAMA", direccion: "calle 33 # 30 -35", operario: "Javier Meza", email: "edificiopentagramaph@gmail.com" },
+        { nombre: "EDIFICIO LA POSADA DE LOS CERROS", direccion: "cra 39 # 42 -112", operario: "Esmeralda Beltran", email: "edificioposadadeloscerros@gmail.com" },
+        { nombre: "CONJUNTO MULTIFAMILIAR VILLA DEL SOL", direccion: "cra 35 # 53 -33 cabecera del llano", operario: "Maria Yesenia Torres", email: "multifamiliarvilladelsol@gmail.com" },
+        { nombre: "EDIFICIO GALERIA 19 CENTRO COLMENA", direccion: "cra 19 # 34 -07 centro", operario: "Ludi Puentes", email: "galeria19centrocolmena@gmail.com" },
+        { nombre: "EDIFICIO JUAN V", direccion: "cra 26a # 12-33", operario: "Lizeth Bueno", email: "edificiojuanv26@gmail.com" },
+        { nombre: "EDIFICIO SAN ANGELO", direccion: "CRA 40 # 42-11 BARRIO CABECERA DEL LLANO", operario: "Yezmiht Vera", email: "" },
+        { nombre: "UNIDAD RESIDENCIAL EL ALTILLO", direccion: "AVENIDA 39#51-90 CABECERA DEL LLANO", operario: "Yezmiht Vera", email: "edificioelaltillo@hotmail.com" },
+        { nombre: "EDIFICIO PASEO ESPAÑA", direccion: "CALLE 33 #26-25 BARRIO ANTONIA SANTOS", operario: "Ludi Puentes", email: "edificio_paseoespana@hotmail.com" },
+        { nombre: "EDIFICIO ZARAHEMLA", direccion: "CALLE 42 # 16-126 CENTRO", operario: "Alexander Daza", email: "zarahemla42@gmail.com" },
+        { nombre: "EDIFICIO HORIZONTES", direccion: "CALLE 42 #40-15 BARRIO CABECERA", operario: "Alba Amaya", email: "edificiohorizontes17@gmail.com" },
+        { nombre: "EDIFICIO PIETRA SANTA", direccion: "CRA 35 #50-25 CABECERA", operario: "Yezmiht Vera", email: "edificiopietrasanta1@outlook.com" },
+        { nombre: "BELMIRA CONDOMINIO", direccion: "CRA 19# 11-25 BARRIO MUTUALIDAD", operario: "Luz Marina Hurtado", email: "admonbelmiraph@gmail.com" },
+        { nombre: "EDIFICIO EL TRIANON", direccion: "CRA 29 # 50-14", operario: "Jenifer Castañeda", email: "edificioeltrianon@hotmail.com" },
+        { nombre: "CONDOMINIO UNIDAD RESIDENCIAL CANOPUS", direccion: "CALLE 53 # 45-85 LA FLORESTA", operario: "Julieth Duran", email: "edificio_canopus@hotmail.com" },
+        { nombre: "EDIFICIO VIAGGIO CONDOMINIO", direccion: "CALLE 20 # 31-23 SAN ALONSO", operario: "Yamileth Silva", email: "condominioviaggio@gmail.com" },
+        { nombre: "EDIFICIO LA CORUÑA", direccion: "cra 49# 53-78 barrio altos de pan de azucar", operario: "Alexandra Cabrera", email: "edificiolacoruna49@gmail.com" },
+        { nombre: "EDIFICIO CEDRELA", direccion: "CARRERA 51 # 50-100 PAN DE AZUCAR", operario: "Duvier Caceres", email: "edificiocedrela@gmail.com" },
+        { nombre: "CONJUNTO RESIDENCIAL LA CASTELLANA", direccion: "CRA 32 # 112 -58 FLORIDA", operario: "Luis Inojosa", email: "lacastellana112@gmail.com" },
+        { nombre: "EDIFICIO DILIP SOLUCIONES SAS", direccion: "CALLE 19a # 18 -04 GIRON", operario: "LISANDRO PICO", email: "gerencia@dilipsoluciones.com" },
+        { nombre: "EDIFICIO GAIA - PH", direccion: "CRV 29 NRO 22 - 16 B. CAÑAVERAL", operario: "LEIDER MERCADO", email: "edificiogaiaph@gmail.com" },
+        { nombre: "EDIFICIO BELMIRA CONDOMINIO", direccion: "CRA  19 # 11 - 25 B. MUTUALIDAD", operario: "LUZ MARINA HURTADO TAMAYO", email: "admonbelmiraph@gmail.com" },
+        { nombre: "UNIDAD RESIDENCIAL EDIFICIO HORIZONTES - PH", direccion: "CARRERA 49 NRO 54 - 220", operario: "DIANA MORA", email: "edificiohorizontespda@hotmail.com" },
+        { nombre: "CONJUNTORESIDENCIAL CABECERA PARQUE", direccion: "CALLE 49 NRO 50 - 01", operario: "JORGE LUIS CAMPO MENDEZ", email: "cabeceraparque20@gmail.com" },
+        { nombre: "MULTI FAMILIAR SAN ALONSO PARQUE - PH", direccion: "CALLE 13 NRO 28 - 42 BARRIO SAN ALONSO", operario: "PIERINA ESPINOSA", email: "edificiosanalonsoparque@gmail.com" },
+        { nombre: "UNIDAD RESIDENCIAL PIACENZA", direccion: "CALLE 30 NRO 28 - 60", operario: "LEIDER MERCADO", email: "edificiopiacenza2026@hotmail.com" },
+        { nombre: "LOMAS DE CABECERA", direccion: "CRA 38#52-05", operario: "Edinson Diaz Paez", email: "edificiolomasdecabecera@gmail.com" }
+    ];
+
+    const supervisoresRespaldo = [
+        { nombre: "JUAN FRANCISCO GARZON ZAMBRANO", email: "supervisor@dilipsoluciones.com" }
+    ];
+
+    const itemsInspeccion = [
+        { area: "PORTERÍA", aspectos: ["PUERTA ENTRADA Y VIDRIOS", "TAPETES", "PISOS Y PAREDES", "MESAS / MUEBLES / CARTELERAS / CUADROS", "CALLE"] },
+        { area: "GIMNASIO", aspectos: ["PISOS Y PAREDES", "BAÑOS", "ESPEJOS / VIDRIOS / PUERTAS", "ASEO DE LAS MÁQUINAS"] },
+        { area: "INFANTIL", aspectos: ["PISOS Y PAREDES", "BAÑOS", "ASEO DE LOS JUEGOS"] },
+        { area: "SALÓN SOCIAL", aspectos: ["PISOS Y PAREDES", "BAÑOS", "SILLETERÍA / MESAS", "ESPEJOS / VIDRIOS / PUERTAS"] },
+        { area: "HÚMEDA", aspectos: ["PISCINA / TURCO / SAUNA / JACUZZI", "PISOS Y PAREDES", "BAÑOS", "SILLETERÍA / MESAS", "ESPEJOS / VIDRIOS / PUERTAS"] },
+        { area: "BBQ", aspectos: ["PARRILLAS / CAMPANAS / COCINAS", "PISOS Y PAREDES"] },
+        { area: "ESCALERAS", aspectos: ["PISOS", "PAREDES Y PARTES ALTAS", "PASAMANOS", "REJILLAS"] },
+        { area: "TORRE", aspectos: ["CANECAS", "PISOS / PAREDES / PARTES ALTAS", "OLORES", "CONTADORES DE GAS Y AGUA", "HIDRATES DE EMERGENCIA", "PISOS DE PASILLO", "ESPEJOS / VIDRIOS", "PUERTAS / LAVA TRAPEROS"] },
+        { area: "PARQUEADEROS", aspectos: ["ESCALERAS / PISOS / PAREDES / PARTES ALTAS", "PASAMANOS / REJILLAS / HIDRANTES DE EMERGENCIA"] },
+        { area: "ZONA VERDE", aspectos: ["ESTADO DE LAS PLANTAS", "ASEO EN GENERAL"] },
+        { area: "ASCENSOR", aspectos: ["ESPEJOS / VIDRIOS", "PUERTAS / PAREDES", "PASAMANOS", "TAPETES / PISOS"] }
+    ];
+
+    let listaActivaEdificios = [];
+    let listaActivaSupervisores = [];
+
+    const selectEdificio = document.getElementById('edificioSelect');
+    const selectSupervisor = document.getElementById('supervisorSelect');
+    const syncStatus = document.getElementById('syncStatus');
+
+    function cambiarVista(vista) {
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+        if (vista === 'inspeccion') {
+            document.getElementById('vistaInspeccion').classList.add('active');
+            document.getElementById('btnTabInspeccion').classList.add('active');
+        } else {
+            document.getElementById('vistaGestion').classList.add('active');
+            document.getElementById('btnTabGestion').classList.add('active');
+            renderizarListasGestion();
+        }
+    }
+
+    function guardarCacheLocal() {
+        localStorage.setItem(STORAGE_KEYS.EDIFICIOS, JSON.stringify(listaActivaEdificios));
+        localStorage.setItem(STORAGE_KEYS.SUPERVISORES, JSON.stringify(listaActivaSupervisores));
+    }
+
+    function cargarCacheLocal() {
+        const edLocal = localStorage.getItem(STORAGE_KEYS.EDIFICIOS);
+        const supLocal = localStorage.getItem(STORAGE_KEYS.SUPERVISORES);
+        listaActivaEdificios = edLocal ? JSON.parse(edLocal) : [...edificiosRespaldo];
+        listaActivaSupervisores = supLocal ? JSON.parse(supLocal) : [...supervisoresRespaldo];
+    }
+
+    function renderizarSelectClientes(datos) {
+        const seleccionPrevia = selectEdificio.value !== "" && listaActivaEdificios[selectEdificio.value]
+            ? listaActivaEdificios[selectEdificio.value].nombre
+            : "";
+
+        listaActivaEdificios = [...datos].sort((a, b) => a.nombre.localeCompare(b.nombre));
+        selectEdificio.innerHTML = '<option value="">-- Seleccione el Edificio / Conjunto --</option>';
+
+        let nuevoIndice = "";
+        listaActivaEdificios.forEach((ed, index) => {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = ed.nombre;
+            if (ed.nombre === seleccionPrevia) nuevoIndice = String(index);
+            selectEdificio.appendChild(opt);
+        });
+
+        selectEdificio.value = nuevoIndice;
+        selectEdificio.dispatchEvent(new Event('change'));
+        guardarCacheLocal();
+        renderizarListasGestion();
+    }
+
+    function renderizarSelectSupervisores(datos) {
+        const seleccionPrevia = selectSupervisor.value !== "" && listaActivaSupervisores[selectSupervisor.value]
+            ? listaActivaSupervisores[selectSupervisor.value].nombre
+            : "";
+
+        listaActivaSupervisores = Array.isArray(datos) && datos.length > 0 ? [...datos] : [...supervisoresRespaldo];
+        selectSupervisor.innerHTML = '';
+
+        let nuevoIndice = "0";
+        listaActivaSupervisores.forEach((sup, index) => {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = sup.nombre;
+            if (sup.nombre === seleccionPrevia) nuevoIndice = String(index);
+            selectSupervisor.appendChild(opt);
+        });
+
+        selectSupervisor.value = nuevoIndice;
+        selectSupervisor.dispatchEvent(new Event('change'));
+        guardarCacheLocal();
+        renderizarListasGestion();
+    }
+
+    async function enviarAccionSheet(payload) {
+        const resp = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.status !== 'success') {
+            throw new Error(data.message || 'Error en Google Apps Script');
+        }
+        return data;
+    }
+
+    async function cargarDatosDesdeSheet(manual = false) {
+        if (listaActivaEdificios.length === 0 || listaActivaSupervisores.length === 0) {
+            cargarCacheLocal();
+            renderizarSelectClientes(listaActivaEdificios);
+            renderizarSelectSupervisores(listaActivaSupervisores);
+        }
+        syncStatus.textContent = "Sincronizando edificios y supervisores con Google Sheets...";
+        try {
+            const resp = await fetch(`${SCRIPT_URL}?action=clientes&t=${Date.now()}`);
+            const data = await resp.json();
+            if (data.status === "success") {
+                if (Array.isArray(data.clientes) && data.clientes.length > 0) {
+                    renderizarSelectClientes(data.clientes);
+                }
+                if (Array.isArray(data.supervisores) && data.supervisores.length > 0) {
+                    renderizarSelectSupervisores(data.supervisores);
+                }
+                syncStatus.textContent = `✔ Sincronizado (${listaActivaEdificios.length} edificios · ${listaActivaSupervisores.length} supervisores).`;
+            } else {
+                syncStatus.textContent = "⚠ Usando lista local de respaldo.";
+            }
+        } catch (err) {
+            syncStatus.textContent = "⚠ Sin conexión al servidor; usando lista local.";
+            if (manual) alert("No se pudo conectar con Google Sheets. Verifica tu conexión.");
+        }
+    }
+
+    selectEdificio.addEventListener('change', function() {
+        const idx = this.value;
+        if (idx === "" || !listaActivaEdificios[idx]) {
+            document.getElementById('direccion').value = "";
+            document.getElementById('operario').value = "";
+            document.getElementById('emailConjunto').value = "";
+        } else {
+            const cli = listaActivaEdificios[idx];
+            document.getElementById('direccion').value = cli.direccion || "";
+            document.getElementById('operario').value = cli.operario || "";
+            document.getElementById('emailConjunto').value = cli.email || "";
+        }
+    });
+
+    selectSupervisor.addEventListener('change', function() {
+        const idx = this.value;
+        const sup = listaActivaSupervisores[idx];
+        document.getElementById('emailSupervisor').value = (sup && sup.email) ? sup.email : "";
+    });
+
+    async function agregarEdificio() {
+        const nombreInput = document.getElementById('nuevoEdificioNombre');
+        const dirInput = document.getElementById('nuevoEdificioDireccion');
+        const opInput = document.getElementById('nuevoEdificioOperario');
+        const emailInput = document.getElementById('nuevoEdificioEmail');
+
+        const nombre = nombreInput.value.trim();
+        if (!nombre) {
+            alert("Ingresa el nombre del edificio o conjunto.");
+            return;
+        }
+        if (listaActivaEdificios.some(e => e.nombre.toLowerCase() === nombre.toLowerCase())) {
+            alert("Ese edificio ya existe en la lista.");
+            return;
+        }
+
+        const nuevo = {
+            nombre,
+            direccion: dirInput.value.trim(),
+            operario: opInput.value.trim(),
+            email: emailInput.value.trim()
+        };
+
+        listaActivaEdificios.push(nuevo);
+        renderizarSelectClientes(listaActivaEdificios);
+
+        try {
+            const res = await enviarAccionSheet({ action: 'addEdificio', ...nuevo });
+            if (Array.isArray(res.clientes) && res.clientes.length > 0) {
+                renderizarSelectClientes(res.clientes);
+            }
+        } catch (err) {}
+
+        nombreInput.value = "";
+        dirInput.value = "";
+        opInput.value = "";
+        emailInput.value = "";
+        alert("Edificio agregado.");
+    }
+
+    async function quitarEdificio(index) {
+        const ed = listaActivaEdificios[index];
+        if (!ed) return;
+        if (!confirm(`¿Quitar "${ed.nombre}" de la lista de clientes?`)) return;
+
+        listaActivaEdificios.splice(index, 1);
+        renderizarSelectClientes(listaActivaEdificios);
+
+        try {
+            const res = await enviarAccionSheet({ action: 'removeEdificio', nombre: ed.nombre });
+            if (Array.isArray(res.clientes)) {
+                renderizarSelectClientes(res.clientes);
+            }
+        } catch (err) {}
+    }
+
+    async function agregarSupervisor() {
+        const nombreInput = document.getElementById('nuevoSupervisorNombre');
+        const emailInput = document.getElementById('nuevoSupervisorEmail');
+
+        const nombre = nombreInput.value.trim();
+        if (!nombre) {
+            alert("Ingresa el nombre del supervisor.");
+            return;
+        }
+        if (listaActivaSupervisores.some(s => s.nombre.toLowerCase() === nombre.toLowerCase())) {
+            alert("Ese supervisor ya está registrado.");
+            return;
+        }
+
+        const nuevo = {
+            nombre,
+            email: emailInput.value.trim()
+        };
+
+        listaActivaSupervisores.push(nuevo);
+        renderizarSelectSupervisores(listaActivaSupervisores);
+
+        try {
+            const res = await enviarAccionSheet({ action: 'addSupervisor', ...nuevo });
+            if (Array.isArray(res.supervisores) && res.supervisores.length > 0) {
+                renderizarSelectSupervisores(res.supervisores);
+            }
+        } catch (err) {}
+
+        nombreInput.value = "";
+        emailInput.value = "";
+        alert("Supervisor agregado.");
+    }
+
+    async function quitarSupervisor(index) {
+        const sup = listaActivaSupervisores[index];
+        if (!sup) return;
+        if (listaActivaSupervisores.length <= 1) {
+            alert("Debe quedar al menos un supervisor en la lista.");
+            return;
+        }
+        if (!confirm(`¿Quitar a "${sup.nombre}" de la lista de supervisores?`)) return;
+
+        listaActivaSupervisores.splice(index, 1);
+        renderizarSelectSupervisores(listaActivaSupervisores);
+
+        try {
+            const res = await enviarAccionSheet({ action: 'removeSupervisor', nombre: sup.nombre });
+            if (Array.isArray(res.supervisores) && res.supervisores.length > 0) {
+                renderizarSelectSupervisores(res.supervisores);
+            }
+        } catch (err) {}
+    }
+
+    function renderizarListasGestion() {
+        const ulEd = document.getElementById('listaGestionEdificios');
+        if (ulEd) {
+            ulEd.innerHTML = '';
+            listaActivaEdificios.forEach((ed, idx) => {
+                const li = document.createElement('li');
+                li.className = 'item-row';
+                li.innerHTML = `
+                    <div>
+                        <strong>${ed.nombre}</strong>
+                        <div class="item-sub">${ed.operario ? 'Operario: ' + ed.operario : ''}${ed.email ? ' · ' + ed.email : ''}</div>
+                    </div>
+                    <button type="button" class="btn-remove" onclick="quitarEdificio(${idx})">Quitar</button>
+                `;
+                ulEd.appendChild(li);
+            });
+        }
+
+        const ulSup = document.getElementById('listaGestionSupervisores');
+        if (ulSup) {
+            ulSup.innerHTML = '';
+            listaActivaSupervisores.forEach((sup, idx) => {
+                const li = document.createElement('li');
+                li.className = 'item-row';
+                li.innerHTML = `
+                    <div>
+                        <strong>${sup.nombre}</strong>
+                        <div class="item-sub">${sup.email || 'Sin correo'}</div>
+                    </div>
+                    <button type="button" class="btn-remove" onclick="quitarSupervisor(${idx})">Quitar</button>
+                `;
+                ulSup.appendChild(li);
+            });
+        }
+    }
+
+    // Construir tabla de evaluación F-SST-11
+    const tbodyEvaluacion = document.querySelector('#tablaEvaluacion tbody');
+    itemsInspeccion.forEach((grupo) => {
+        grupo.aspectos.forEach((asp, i) => {
+            const tr = document.createElement('tr');
+            const radioName = `chk_${grupo.area.replace(/\s+/g, '_')}_${i}`;
+            tr.dataset.area = grupo.area;
+            tr.dataset.aspecto = asp;
+            tr.dataset.radioName = radioName;
+
+            if (i === 0) {
+                const tdArea = document.createElement('td');
+                tdArea.rowSpan = grupo.aspectos.length;
+                tdArea.className = "area-title";
+                tdArea.textContent = grupo.area;
+                tr.appendChild(tdArea);
+            }
+
+            const tdAsp = document.createElement('td');
+            tdAsp.textContent = asp;
+            tr.appendChild(tdAsp);
+
+            const tdRadio = document.createElement('td');
+            tdRadio.className = "radio-cell";
+            tdRadio.innerHTML = `
+                <label style="display:inline; font-size:0.75rem;"><input type="radio" name="${radioName}" value="C" checked> C</label>
+                <label style="display:inline; font-size:0.75rem;"><input type="radio" name="${radioName}" value="NC"> NC</label>
+                <label style="display:inline; font-size:0.75rem;"><input type="radio" name="${radioName}" value="NA"> N.A.</label>
+            `;
+            tr.appendChild(tdRadio);
+
+            const tdObs = document.createElement('td');
+            tdObs.innerHTML = `<input type="text" class="obs-input" placeholder="Obs...">`;
+            tr.appendChild(tdObs);
+
+            tbodyEvaluacion.appendChild(tr);
+        });
+    });
+
+    function inicializarCanvas(id) {
+        const canvas = document.getElementById(id);
+        const ctx = canvas.getContext('2d');
+        let dibujando = false;
+
+        function ajustar() {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            if (canvas.width === rect.width && canvas.height === rect.height) return;
+            const copia = canvas.width > 0 ? canvas.toDataURL() : null;
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#000';
+            if (copia) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0);
+                img.src = copia;
+            }
+        }
+
+        window.addEventListener('load', ajustar);
+        window.addEventListener('resize', ajustar);
+        setTimeout(ajustar, 100);
+
+        function pos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        canvas.addEventListener('mousedown', (e) => { ajustar(); dibujando = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); });
+        canvas.addEventListener('mousemove', (e) => { if (!dibujando) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        canvas.addEventListener('mouseup', () => dibujando = false);
+
+        canvas.addEventListener('touchstart', (e) => { ajustar(); dibujando = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); e.preventDefault(); });
+        canvas.addEventListener('touchmove', (e) => { if (!dibujando) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); });
+        canvas.addEventListener('touchend', () => dibujando = false);
+    }
+
+    inicializarCanvas('firmaSupervisor');
+    inicializarCanvas('firmaRecibe');
+
+    function limpiarCanvas(id) {
+        const c = document.getElementById(id);
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+    }
+
+    function procesarFoto(file) {
+        return new Promise((resolve) => {
+            if (!file) return resolve(null);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 800;
+                    const scale = maxW / img.width;
+                    canvas.width = img.width > maxW ? maxW : img.width;
+                    canvas.height = img.width > maxW ? img.height * scale : img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    document.getElementById('inspeccionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (!SCRIPT_URL || SCRIPT_URL.includes("TU_URL_DE_GOOGLE_SCRIPT_AQUI")) {
+            alert("⚠ Falta pegar la URL de Google Apps Script en el código.");
+            return;
+        }
+
+        const idxEdificio = document.getElementById('edificioSelect').value;
+        if (idxEdificio === "" || !listaActivaEdificios[idxEdificio]) {
+            alert("Selecciona un edificio o conjunto antes de guardar.");
+            return;
+        }
+
+        const idxSupervisor = document.getElementById('supervisorSelect').value;
+        const supObj = listaActivaSupervisores[idxSupervisor] || { nombre: "", email: "" };
+
+        const emailConjuntoVal = document.getElementById('emailConjunto').value.trim();
+        const emailSupervisorVal = (document.getElementById('emailSupervisor').value || supObj.email || "").trim();
+
+        if (!emailConjuntoVal && !emailSupervisorVal) {
+            alert("⚠ Debes ingresar al menos un correo (del conjunto o del supervisor) para enviar el PDF.");
+            return;
+        }
+
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.textContent = "Guardando y enviando inspección...";
+
+        try {
+            const evaluacion = [];
+            document.querySelectorAll('#tablaEvaluacion tbody tr').forEach(tr => {
+                const area = tr.dataset.area;
+                const aspecto = tr.dataset.aspecto;
+                const radioName = tr.dataset.radioName;
+                const checkedRadio = tr.querySelector(`input[name="${radioName}"]:checked`);
+                const estado = checkedRadio ? checkedRadio.value : "C";
+                const observacion = tr.querySelector('.obs-input').value;
+                evaluacion.push({ area, aspecto, estado, observacion });
+            });
+
+            const fotoInput = document.getElementById('foto');
+            const fotoBase64 = await procesarFoto(fotoInput.files[0]);
+
+            const payload = {
+                action: 'saveInspeccion',
+                edificio: listaActivaEdificios[idxEdificio].nombre,
+                direccion: document.getElementById('direccion').value,
+                operario: document.getElementById('operario').value,
+                emailConjunto: emailConjuntoVal,
+                supervisor: supObj.nombre,
+                emailSupervisor: emailSupervisorVal,
+                fechaHora: document.getElementById('fechaHora').value,
+                evaluacion: evaluacion,
+                tareasPendientes: document.getElementById('tareasPendientes').value,
+                fotoBase64: fotoBase64,
+                firmaSupervisor: document.getElementById('firmaSupervisor').toDataURL('image/png'),
+                firmaRecibe: document.getElementById('firmaRecibe').toDataURL('image/png')
+            };
+
+            const result = await enviarAccionSheet(payload);
+
+            if (result.status === "success") {
+                alert('✅ ' + (result.message || '¡Inspección F-SST-11 registrada correctamente!'));
+                this.reset();
+                limpiarCanvas('firmaSupervisor');
+                limpiarCanvas('firmaRecibe');
+                document.getElementById('fechaHora').value = new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'medium' });
+                selectSupervisor.dispatchEvent(new Event('change'));
+            } else {
+                throw new Error(result.message || "Error desconocido en el servidor.");
+            }
+        } catch (err) {
+            alert('❌ Error al enviar el reporte: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Guardar y Enviar Inspección en PDF";
+        }
+    });
+
+    // Inicialización al cargar la página
+    document.getElementById('fechaHora').value = new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'medium' });
+    cargarCacheLocal();
+    renderizarSelectClientes(listaActivaEdificios);
+    renderizarSelectSupervisores(listaActivaSupervisores);
+    cargarDatosDesdeSheet(false);
+</script>
+
+</body>
+</html>
